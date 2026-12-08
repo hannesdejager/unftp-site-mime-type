@@ -1,0 +1,38 @@
+[package]
+name = "unftp-site-mime-type"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+description = "A SITE MIME-TYPE extension for libunftp that detects the likely media type of a remote file"
+license = "Apache-2.0"
+readme = "README.md"
+documentation = "https://docs.rs/unftp-site-mime-type"
+homepage = "https://unftp.rs/"
+repository = "https://github.com/hannesdejager/unftp-site-mime-type"
+keywords = ["libunftp", "unftp", "ftp", "ftps", "mime"]
+categories = ["network-programming"]
+
+[features]
+default = ["aws_lc_rs"]
+aws_lc_rs = ["libunftp/aws_lc_rs"]
+ring = ["libunftp/ring"]
+
+[dependencies]
+async-trait = "0.1"
+infer = "0.22"
+libunftp = { version = "0.25.0", default-features = false }
+mime_guess = "2"
+tokio = { version = "1", features = ["io-util"] }
+unftp-core = "0.1.1"
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "net", "rt", "time"] }
+unftp-sbe-fs = "0.4"
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "deny"
+
+[lints.clippy]
+all = "deny"
