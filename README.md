@@ -1,7 +1,13 @@
 # unftp-site-mime-type
 
+[![Crate Version](https://img.shields.io/crates/v/unftp-site-mime-type.svg)](https://crates.io/crates/unftp-site-mime-type)
+[![API Docs](https://docs.rs/unftp-site-mime-type/badge.svg)](https://docs.rs/unftp-site-mime-type)
+[![Build Status](https://github.com/hannesdejager/unftp-site-mime-type/actions/workflows/ci.yml/badge.svg)](https://github.com/hannesdejager/unftp-site-mime-type/actions/workflows/ci.yml)
+[![Crate License](https://img.shields.io/crates/l/unftp-site-mime-type.svg)](https://crates.io/crates/unftp-site-mime-type)
+[![Downloads](https://img.shields.io/crates/d/unftp-site-mime-type.svg?logo=rust)](https://crates.io/crates/unftp-site-mime-type)
+
 `unftp-site-mime-type` adds a read-only `SITE MIME-TYPE` command to
-[libunftp](https://docs.rs/libunftp/0.25). An authenticated FTP client can
+[libunftp](https://github.com/Cloudinvoke/libunftp). An authenticated FTP client can
 ask for the likely MIME type of an existing file and receive a single reply on
 the control connection.
 
@@ -12,18 +18,19 @@ the control connection.
 
 ## Register the command
 
-This crate supports libunftp 0.25 and requires Rust 1.92 or later. To add it to an existing server,
+This extension uses the published `unftp-core` 0.1.2 API. To add it to an existing server,
 register `MimeTypeCommandHandler` on the builder. If you use
 `ServerBuilder::user_detail_provider`, call it before registering SITE
 commands.
 
-For a minimal local example, add these dependencies.
+Add the following dependencies to your application.
+Use libunftp 0.27.0, which shares the published core API with this extension.
 
 ```toml
 [dependencies]
-libunftp = "0.25"
-unftp-sbe-fs = "0.4"
-unftp-site-mime-type = "0.1"
+libunftp = "0.27.0"
+unftp-sbe-fs = "0.4.2"
+unftp-site-mime-type = "0.1.0"
 tokio = { version = "1", features = ["macros", "rt"] }
 ```
 
@@ -91,12 +98,13 @@ client-side hints.
 | `550` | The file is missing, access was denied, or the path is not a regular file. |
 | `553` | The backend rejected the pathname. |
 
-## Cargo features
+After logging in, clients can send `HELP SITE MIME-TYPE` for the usage and a short
+description of the detection rules.
 
-The default `aws_lc_rs` feature selects libunftp's AWS-LC TLS provider.
-If your application uses ring, set `default-features = false` and
-`features = ["ring"]` on both `libunftp` and `unftp-site-mime-type`. The extension uses the same
-libunftp instance and provider configuration as the server.
+## TLS provider
+
+Choose the TLS provider on the application's `libunftp` dependency. The handler
+uses the shared SITE API in `unftp-core`.
 
 ## License
 

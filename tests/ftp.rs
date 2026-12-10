@@ -37,9 +37,20 @@ async fn reports_mime_types_over_the_ftp_control_connection() -> Result<(), Box<
     let mut ftp = BufReader::new(TcpStream::connect(address).await?);
     assert!(read_reply(&mut ftp).await?.starts_with("220 "));
     assert!(command(&mut ftp, "SITE MIME-TYPE uploads/signature-only").await?.starts_with("530 "));
+    assert!(command(&mut ftp, "HELP SITE MIME-TYPE").await?.starts_with("530 "));
     assert!(command(&mut ftp, "USER anonymous").await?.starts_with("331 "));
     assert!(command(&mut ftp, "PASS guest").await?.starts_with("230 "));
     assert!(command(&mut ftp, "CWD uploads").await?.starts_with("250 "));
+
+    ftp.write_all(b"HELP SITE MIME-TYPE\r\n").await?;
+    assert_eq!(
+        read_multiline_reply(&mut ftp).await?,
+        "214-SITE MIME-TYPE: Show the likely media type of a file\r\n \
+         Usage: SITE MIME-TYPE <path>\r\n \
+         Detects the type from the first 8 KiB of the file, then from its name.\r\n \
+         Replies application/octet-stream if neither identifies it.\r\n\
+         214 End\r\n"
+    );
 
     assert_eq!(command(&mut ftp, "site mime-type quarterly results.txt").await?, "200 application/pdf\r\n");
     assert_eq!(command(&mut ftp, "SITE MIME-TYPE /uploads/signature-only").await?, "200 application/pdf\r\n");
@@ -63,6 +74,19 @@ async fn reports_mime_types_over_the_ftp_control_connection() -> Result<(), Box<
 async fn command(ftp: &mut BufReader<TcpStream>, command: &str) -> io::Result<String> {
     ftp.write_all(format!("{command}\r\n").as_bytes()).await?;
     read_reply(ftp).await
+}
+
+/// Reads lines until the one that ends a multiline reply, such as `214 End`.
+async fn read_multiline_reply(ftp: &mut BufReader<TcpStream>) -> io::Result<String> {
+    let mut reply = String::new();
+    loop {
+        let line = read_reply(ftp).await?;
+        let last = line.as_bytes().get(3) == Some(&b' ') && line.as_bytes()[..3].iter().all(u8::is_ascii_digit);
+        reply.push_str(&line);
+        if last {
+            return Ok(reply);
+        }
+    }
 }
 
 async fn read_reply(ftp: &mut BufReader<TcpStream>) -> io::Result<String> {

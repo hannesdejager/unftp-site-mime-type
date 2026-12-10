@@ -1,16 +1,17 @@
 #![doc = include_str!("../README.md")]
 
 use async_trait::async_trait;
-use libunftp::options::{Reply, ReplyCode, SiteCommandContext, SiteCommandHandler};
 use tokio::io::AsyncReadExt;
 use unftp_core::auth::UserDetail;
+use unftp_core::controlchan::{Reply, ReplyCode};
+use unftp_core::site::{SiteCommandContext, SiteCommandHandler, SiteCommandHelp};
 use unftp_core::storage::{ErrorKind, Metadata, StorageBackend};
 
 const SAMPLE_SIZE: u64 = 8 * 1024;
 
 /// Reports the likely MIME type of a regular file in response to `SITE MIME-TYPE`.
 ///
-/// Register this handler with [`ServerBuilder::site_command`](libunftp::ServerBuilder::site_command)
+/// Register this handler with [`ServerBuilder::site_command`](https://docs.rs/libunftp/latest/libunftp/struct.ServerBuilder.html#method.site_command)
 /// under the name `"MIME-TYPE"`.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct MimeTypeCommandHandler;
@@ -23,22 +24,22 @@ where
     User: UserDetail + 'static,
 {
     async fn handle(&self, context: &SiteCommandContext<Storage, User>) -> Reply {
-        if context.arguments.is_empty() || context.arguments.contains('\0') {
+        if context.arguments().is_empty() || context.arguments().contains('\0') {
             return Reply::new(ReplyCode::ParameterSyntaxError, "Usage: SITE MIME-TYPE <path>");
         }
 
-        let Some(user) = context.user.as_ref().as_ref() else {
+        let Some(user) = context.user() else {
             return Reply::new(ReplyCode::NotLoggedIn, "Login required");
         };
 
-        let path = context.cwd.join(&context.arguments);
-        match context.storage.metadata(user, &path).await {
+        let path = context.cwd().join(context.arguments());
+        match context.storage().metadata(user, &path).await {
             Ok(metadata) if metadata.is_file() => {}
             Ok(_) => return Reply::new(ReplyCode::FileError, "Not a regular file"),
             Err(error) => return storage_error_reply(error.kind()),
         }
 
-        let reader = match context.storage.get(user, &path, 0).await {
+        let reader = match context.storage().get(user, &path, 0).await {
             Ok(reader) => reader,
             Err(error) => return storage_error_reply(error.kind()),
         };
@@ -52,6 +53,17 @@ where
             .or_else(|| mime_guess::from_path(&path).first_raw())
             .unwrap_or("application/octet-stream");
         Reply::new(ReplyCode::CommandOkay, media_type)
+    }
+
+    /// Describes `SITE MIME-TYPE` for `HELP SITE`.
+    fn help(&self) -> SiteCommandHelp {
+        SiteCommandHelp::new("Show the likely media type of a file")
+            .with_usage("<path>")
+            .with_description(format!(
+                "Detects the type from the first {} KiB of the file, then from its name.\n\
+                 Replies application/octet-stream if neither identifies it.",
+                SAMPLE_SIZE / 1024
+            ))
     }
 }
 

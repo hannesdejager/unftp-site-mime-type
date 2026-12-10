@@ -12,23 +12,18 @@ repository = "https://github.com/hannesdejager/unftp-site-mime-type"
 keywords = ["libunftp", "unftp", "ftp", "ftps", "mime"]
 categories = ["network-programming"]
 
-[features]
-default = ["aws_lc_rs"]
-aws_lc_rs = ["libunftp/aws_lc_rs"]
-ring = ["libunftp/ring"]
-
 [dependencies]
 async-trait = "0.1"
 infer = "0.22"
-libunftp = { version = "0.25.0", default-features = false }
 mime_guess = "2"
 tokio = { version = "1", features = ["io-util"] }
-unftp-core = "0.1.1"
+unftp-core = "0.1.2"
 
 [dev-dependencies]
+libunftp = "0.27.0"
 tempfile = "3"
 tokio = { version = "1", features = ["macros", "net", "rt", "time"] }
-unftp-sbe-fs = "0.4"
+unftp-sbe-fs = "0.4.2"
 
 [lints.rust]
 missing_docs = "deny"

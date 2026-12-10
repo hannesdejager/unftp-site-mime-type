@@ -2,7 +2,7 @@
 
 ## Add the command to a libunftp app
 
-- Add `unftp-site-mime-type` as a dependency and use libunftp 0.25. Match the app's TLS provider. For ring, use `default-features = false` and `features = ["ring"]` on the extension dependency.
+- Add `unftp-site-mime-type` as a dependency and use libunftp 0.27.0 as shown in README.md so the server and extension share the published unftp-core types. Choose the TLS provider on the app's libunftp dependency.
 - Import `unftp_site_mime_type::MimeTypeCommandHandler` and add `.site_command("MIME-TYPE", MimeTypeCommandHandler)` to the existing `ServerBuilder` before `.build()`. If the app calls `.user_detail_provider(...)`, register the command after that call.
 - Verify over an authenticated FTP connection with `SITE MIME-TYPE <path>`. The handler resolves relative paths against the session's working directory. See [README.md](README.md) for the server example and reply codes.
 
