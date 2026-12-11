@@ -5,6 +5,7 @@
 [![Build Status](https://github.com/hannesdejager/unftp-site-mime-type/actions/workflows/ci.yml/badge.svg)](https://github.com/hannesdejager/unftp-site-mime-type/actions/workflows/ci.yml)
 [![Crate License](https://img.shields.io/crates/l/unftp-site-mime-type.svg)](https://crates.io/crates/unftp-site-mime-type)
 [![Downloads](https://img.shields.io/crates/d/unftp-site-mime-type.svg?logo=rust)](https://crates.io/crates/unftp-site-mime-type)
+[![Ko-fi](https://img.shields.io/badge/donate-ko--fi-red)](https://ko-fi.com/hannesdejager)
 
 `unftp-site-mime-type` adds a read-only `SITE MIME-TYPE` command to
 [libunftp](https://github.com/Cloudinvoke/libunftp). An authenticated FTP client can
